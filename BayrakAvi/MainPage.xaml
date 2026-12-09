@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:BayrakAvi"
+             x:Class="BayrakAvi.MainPage"
+             Title="Bayrak Avı">
+
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#141833" Offset="0" />
+            <GradientStop Color="#2D2463" Offset="1" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
+
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+        </Style>
+
+        <Style x:Key="Kart" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="#1AFFFFFF" />
+            <Setter Property="Stroke" Value="#33FFFFFF" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+
+        <Style x:Key="AltBaslik" TargetType="Label">
+            <Setter Property="TextColor" Value="#BDB8EE" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <Style x:Key="AnaButon" TargetType="Button">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="20,10" />
+        </Style>
+
+        <Style x:Key="Kutu" TargetType="Button">
+            <Setter Property="Text" Value="?" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="44" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="HeightRequest" Value="120" />
+            <Setter Property="BackgroundColor" Value="#6C5CE7" />
+        </Style>
+
+        <Style x:Key="TahminButonu" TargetType="Button">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="HeightRequest" Value="48" />
+            <Setter Property="BackgroundColor" Value="#3D3570" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView x:Name="Kaydirici">
+        <VerticalStackLayout Padding="20" Spacing="16" MaximumWidthRequest="720">
+
+            <!-- Başlık -->
+            <VerticalStackLayout Spacing="4" Margin="0,8,0,4">
+                <Label Text="🚩 Bayrak Avı" FontSize="36" FontAttributes="Bold" HorizontalOptions="Center" />
+                <Label Text="Bayrak 4 kutudan birinin altında saklı. Ne kadar erken bulursan o kadar çok puan!"
+                       Style="{StaticResource AltBaslik}" FontSize="14"
+                       HorizontalTextAlignment="Center" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Oyuncu girişi -->
+            <Border Style="{StaticResource Kart}">
+                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                    <Label Text="OYNAYAN KİŞİ" Style="{StaticResource AltBaslik}" FontAttributes="Bold" Grid.ColumnSpan="3" />
+                    <Border Grid.Row="1" BackgroundColor="White" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12" Padding="10,0">
+                        <Entry x:Name="AdKutusu" Placeholder="Adını yaz..." TextColor="#2D2463"
+                               PlaceholderColor="#9A96B8" FontSize="16" BackgroundColor="Transparent"
+                               Completed="Basla_Clicked" />
+                    </Border>
+                    <Button Grid.Row="1" Grid.Column="1" Text="BAŞLA" BackgroundColor="#00B894"
+                            Style="{StaticResource AnaButon}" Clicked="Basla_Clicked" />
+                    <Button Grid.Row="1" Grid.Column="2" Text="Sıfırla" BackgroundColor="#D63031"
+                            Style="{StaticResource AnaButon}" Clicked="Sifirla_Clicked" />
+                </Grid>
+            </Border>
+
+            <!-- Kutular -->
+            <Border Style="{StaticResource Kart}">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label x:Name="OyuncuYazisi" FontSize="16" FontAttributes="Bold" />
+                        <Label x:Name="HakYazisi" Grid.Column="1" FontSize="16" FontAttributes="Bold" TextColor="#FDCB6E" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+                        <Button x:Name="Kutu1" Grid.Column="0" Style="{StaticResource Kutu}" Clicked="Kutu_Clicked" />
+                        <Button x:Name="Kutu2" Grid.Column="1" Style="{StaticResource Kutu}" Clicked="Kutu_Clicked" />
+                        <Button x:Name="Kutu3" Grid.Column="2" Style="{StaticResource Kutu}" Clicked="Kutu_Clicked" />
+                        <Button x:Name="Kutu4" Grid.Column="3" Style="{StaticResource Kutu}" Clicked="Kutu_Clicked" />
+                    </Grid>
+
+                    <Border BackgroundColor="#26000000" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="12,10">
+                        <Label x:Name="DurumYazisi" FontSize="15" HorizontalTextAlignment="Center" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Tahmin -->
+            <Border Style="{StaticResource Kart}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="TAHMİNİN (isteğe bağlı)" Style="{StaticResource AltBaslik}" FontAttributes="Bold" />
+                    <Label Text="İlk kutuyu açmadan önce seç. Doğruysa +50, yanlışsa −50 puan. Tekrar basarsan iptal olur."
+                           Style="{StaticResource AltBaslik}" />
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+                        <Button x:Name="Tahmin1" Grid.Column="0" Text="1" Style="{StaticResource TahminButonu}" Clicked="Tahmin_Clicked" />
+                        <Button x:Name="Tahmin2" Grid.Column="1" Text="2" Style="{StaticResource TahminButonu}" Clicked="Tahmin_Clicked" />
+                        <Button x:Name="Tahmin3" Grid.Column="2" Text="3" Style="{StaticResource TahminButonu}" Clicked="Tahmin_Clicked" />
+                        <Button x:Name="Tahmin4" Grid.Column="3" Text="4" Style="{StaticResource TahminButonu}" Clicked="Tahmin_Clicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Puan kuralları -->
+            <Label HorizontalTextAlignment="Center" Style="{StaticResource AltBaslik}"
+                   Text="Puanlar:  1. hak 100  •  2. hak 75  •  3. hak 50  •  4. hak 25" />
+
+            <!-- Sonuçlar -->
+            <Button x:Name="SonuclarButonu" Text="📋 Sonuçlar" BackgroundColor="#0984E3"
+                    Style="{StaticResource AnaButon}" Clicked="Sonuclar_Clicked" />
+
+            <Border x:Name="SonucPaneli" Style="{StaticResource Kart}" IsVisible="False">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="SONUÇLAR" Style="{StaticResource AltBaslik}" FontAttributes="Bold" />
+                    <VerticalStackLayout x:Name="SonucListesi" Spacing="6">
+                        <BindableLayout.EmptyView>
+                            <Label Text="Sıfırlamadan beri henüz kimse oynamadı." Style="{StaticResource AltBaslik}" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="local:SonucKaydi">
+                                <Border BackgroundColor="#14FFFFFF" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="12,8">
+                                    <Grid ColumnDefinitions="36,*,Auto" RowDefinitions="Auto,Auto">
+                                        <Label Text="{Binding Sira, StringFormat='{0}.'}" Grid.RowSpan="2"
+                                               FontSize="18" FontAttributes="Bold" TextColor="#FDCB6E" VerticalOptions="Center" />
+                                        <Label Text="{Binding Ad}" Grid.Column="1" FontSize="16" FontAttributes="Bold" />
+                                        <Label Text="{Binding Detay}" Grid.Column="1" Grid.Row="1" Style="{StaticResource AltBaslik}" />
+                                        <Label Text="{Binding Puan, StringFormat='{0} p'}" Grid.Column="2" Grid.RowSpan="2"
+                                               FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
