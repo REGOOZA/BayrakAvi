@@ -17,7 +17,9 @@
 - **Sonuçlar:** Sıfırla'dan bu yana oynayan herkesin adını, puanını ve nasıl bulduğunu listeler.
 
 ## Çalıştırma
-Gerekenler: Visual Studio 2022 (17.12+) ve **.NET Multi-platform App UI development** iş yükü (.NET 9).
+Gerekenler: Visual Studio 2022 (17.8+) ve **.NET Multi-platform App UI development** iş yükü (.NET 8).
+
+> .NET 9 sürümü `net9` dalında: `git checkout net9`
 
 1. `BayrakAvi.sln` dosyasını Visual Studio ile aç.
 2. Üstteki çalıştırma hedefini **Windows Machine** yap.
@@ -25,8 +27,8 @@ Gerekenler: Visual Studio 2022 (17.12+) ve **.NET Multi-platform App UI developm
 
 Komut satırından (Windows):
 ```
-dotnet build BayrakAvi/BayrakAvi.csproj -f net9.0-windows10.0.19041.0
-dotnet run --project BayrakAvi/BayrakAvi.csproj -f net9.0-windows10.0.19041.0
+dotnet build BayrakAvi/BayrakAvi.csproj -f net8.0-windows10.0.19041.0
+dotnet run --project BayrakAvi/BayrakAvi.csproj -f net8.0-windows10.0.19041.0
 ```
 
 ## Dosyalar
