@@ -19,8 +19,6 @@
 ## Çalıştırma
 Gerekenler: Visual Studio 2022 (17.8+) ve **.NET Multi-platform App UI development** iş yükü (.NET 8).
 
-> .NET 9 sürümü `net9` dalında: `git checkout net9`
-
 1. `BayrakAvi.sln` dosyasını Visual Studio ile aç.
 2. Üstteki çalıştırma hedefini **Windows Machine** yap.
 3. ▶ ile çalıştır.
