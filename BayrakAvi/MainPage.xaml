@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:local="clr-namespace:BayrakAvi"
              x:Class="BayrakAvi.MainPage"
              Title="Bayrak Avı">
 
@@ -58,7 +57,7 @@
         </Style>
     </ContentPage.Resources>
 
-    <ScrollView x:Name="Kaydirici">
+    <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="16" MaximumWidthRequest="720">
 
             <!-- Başlık -->
@@ -127,31 +126,13 @@
                    Text="Puanlar:  1. hak 100  •  2. hak 75  •  3. hak 50  •  4. hak 25" />
 
             <!-- Sonuçlar -->
-            <Button x:Name="SonuclarButonu" Text="📋 Sonuçlar" BackgroundColor="#0984E3"
+            <Button Text="📋 Sonuçlar" BackgroundColor="#0984E3"
                     Style="{StaticResource AnaButon}" Clicked="Sonuclar_Clicked" />
 
             <Border x:Name="SonucPaneli" Style="{StaticResource Kart}" IsVisible="False">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="SONUÇLAR" Style="{StaticResource AltBaslik}" FontAttributes="Bold" />
-                    <VerticalStackLayout x:Name="SonucListesi" Spacing="6">
-                        <BindableLayout.EmptyView>
-                            <Label Text="Sıfırlamadan beri henüz kimse oynamadı." Style="{StaticResource AltBaslik}" />
-                        </BindableLayout.EmptyView>
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="local:SonucKaydi">
-                                <Border BackgroundColor="#14FFFFFF" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="12,8">
-                                    <Grid ColumnDefinitions="36,*,Auto" RowDefinitions="Auto,Auto">
-                                        <Label Text="{Binding Sira, StringFormat='{0}.'}" Grid.RowSpan="2"
-                                               FontSize="18" FontAttributes="Bold" TextColor="#FDCB6E" VerticalOptions="Center" />
-                                        <Label Text="{Binding Ad}" Grid.Column="1" FontSize="16" FontAttributes="Bold" />
-                                        <Label Text="{Binding Detay}" Grid.Column="1" Grid.Row="1" Style="{StaticResource AltBaslik}" />
-                                        <Label Text="{Binding Puan, StringFormat='{0} p'}" Grid.Column="2" Grid.RowSpan="2"
-                                               FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
+                    <Label x:Name="SonucYazisi" Text="Henüz kimse oynamadı." FontSize="18" LineHeight="1.4" />
                 </VerticalStackLayout>
             </Border>
 

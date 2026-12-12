@@ -14,7 +14,7 @@
   Örnek: tahmin doğru + 1. hakta buldu = 150 p. Tahmin yanlış + 2. hakta buldu = 75 − 50 = 25 p.
 - **BAŞLA:** Yazılan isimle yeni bir tur başlatır.
 - **Sıfırla:** Sonuç listesini ve oyunu temizler.
-- **Sonuçlar:** Sıfırla'dan bu yana oynayan herkesin adını, puanını ve nasıl bulduğunu listeler.
+- **Sonuçlar:** Sıfırla'dan bu yana oynayan herkesin adını ve puanını listeler.
 
 ## Çalıştırma
 Gerekenler: Visual Studio 2022 (17.8+) ve **.NET Multi-platform App UI development** iş yükü (.NET 8).
@@ -30,6 +30,5 @@ dotnet run --project BayrakAvi/BayrakAvi.csproj -f net8.0-windows10.0.19041.0
 ```
 
 ## Dosyalar
-- `BayrakAvi/Oyun.cs` — Oyun kuralları ve puan hesabı (arayüzden bağımsız).
 - `BayrakAvi/MainPage.xaml` — Ekran tasarımı.
-- `BayrakAvi/MainPage.xaml.cs` — Butonların olayları ve ekranın güncellenmesi.
+- `BayrakAvi/MainPage.xaml.cs` — Oyunun bütün kodu.

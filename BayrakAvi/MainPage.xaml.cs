@@ -1,151 +1,113 @@
-using System.Collections.ObjectModel;
-
 namespace BayrakAvi;
 
 public partial class MainPage : ContentPage
 {
-    static readonly Color KutuRengi = Color.FromArgb("#6C5CE7");
-    static readonly Color BosKutuRengi = Color.FromArgb("#2B2B45");
-    static readonly Color BayrakRengi = Color.FromArgb("#FDCB6E");
-    static readonly Color TahminRengi = Color.FromArgb("#3D3570");
-    static readonly Color KoyuYazi = Color.FromArgb("#2D2463");
+    int[] puanlar = { 100, 75, 50, 25 };        // 1., 2., 3. ve 4. hakta bulunca
+    List<string> sonuclar = new();              // Sıfırla'dan beri oynayanlar
+    Button[] kutular, tahminler;
 
-    readonly Button[] kutular;
-    readonly Button[] tahminButonlari;
-    readonly ObservableCollection<SonucKaydi> sonuclar = [];   // Sıfırla'dan beri oynayanlar
-
-    Oyun? oyun;          // null = henüz BAŞLA'ya basılmadı
     string oyuncu = "";
+    int bayrak;                                 // bayrağın saklandığı kutu (0-3)
+    int tahmin;                                 // seçilen tahmin, -1 = tahmin yok
+    int deneme;                                 // kaç kutu açıldı
+    bool oyunDevam = false;
 
     public MainPage()
     {
         InitializeComponent();
-        kutular = [Kutu1, Kutu2, Kutu3, Kutu4];
-        tahminButonlari = [Tahmin1, Tahmin2, Tahmin3, Tahmin4];
-        BindableLayout.SetItemsSource(SonucListesi, sonuclar);
-        TahtayiTemizle();
-        Durum("Başlamak için adını yazıp BAŞLA'ya bas.");
+        kutular = new[] { Kutu1, Kutu2, Kutu3, Kutu4 };
+        tahminler = new[] { Tahmin1, Tahmin2, Tahmin3, Tahmin4 };
+        EkraniTemizle();
     }
-
-    // ---------- Buton olayları ----------
 
     void Basla_Clicked(object? sender, EventArgs e)
     {
-        oyuncu = AdKutusu.Text?.Trim() ?? "";
-        if (oyuncu.Length == 0)
+        if (string.IsNullOrWhiteSpace(AdKutusu.Text))
         {
-            Durum("⚠ Önce oynayan kişinin adını yaz.");
-            AdKutusu.Focus();
+            DurumYazisi.Text = "Önce oynayan kişinin adını yaz.";
             return;
         }
 
-        oyun = new Oyun();
-        TahtayiTemizle();
-        Durum($"Hadi {oyuncu}! İstersen önce tahminini seç, sonra bir kutu aç.");
+        EkraniTemizle();
+        oyuncu = AdKutusu.Text.Trim();
+        bayrak = Random.Shared.Next(4);
+        oyunDevam = true;
+        OyuncuYazisi.Text = "Oyuncu: " + oyuncu;
+        DurumYazisi.Text = $"Hadi {oyuncu}! İstersen önce tahminini seç, sonra bir kutu aç.";
     }
 
     void Tahmin_Clicked(object? sender, EventArgs e)
     {
-        if (oyun is null || !oyun.TahminSecilebilir) return;
+        if (!oyunDevam || deneme > 0) return;   // tahmin sadece ilk kutudan önce yapılır
 
-        int secilen = Array.IndexOf(tahminButonlari, sender);
-        oyun.TahminSec(oyun.Tahmin == secilen ? null : secilen);   // aynı tahmine tekrar basmak iptal eder
+        int secilen = Array.IndexOf(tahminler, (Button)sender!);
+        tahmin = secilen == tahmin ? -1 : secilen;   // aynı butona tekrar basınca iptal
         TahminleriBoya();
     }
 
     void Kutu_Clicked(object? sender, EventArgs e)
     {
-        if (oyun is null)
-        {
-            Durum("⚠ Önce adını yazıp BAŞLA'ya bas.");
-            return;
-        }
-
         var kutu = (Button)sender!;
-        bool? bulundu = oyun.KutuAc(Array.IndexOf(kutular, kutu));
-        if (bulundu is null) return;                 // zaten açık kutu ya da bitmiş oyun
+        if (!oyunDevam || kutu.Text != "?") return;  // oyun yok ya da kutu zaten açık
 
-        TahminleriBoya();                            // ilk kutudan sonra tahmin kilitlenir
-        BilgiyiGuncelle();
+        deneme++;
+        HakYazisi.Text = $"Hak: {deneme}/4";
 
-        if (bulundu == true)
+        if (Array.IndexOf(kutular, kutu) != bayrak)
         {
-            KutuyuBoya(kutu, "🚩", BayrakRengi);
-            OyunuBitir();
-        }
-        else
-        {
-            KutuyuBoya(kutu, "✖", BosKutuRengi);
-            Durum($"Bayrak burada değil! Kalan hak: {Oyun.KutuSayisi - oyun.Deneme}");
-        }
-    }
-
-    async void Sifirla_Clicked(object? sender, EventArgs e)
-    {
-        if (sonuclar.Count > 0 &&
-            !await DisplayAlert("Sıfırla", "Tüm sonuçlar silinsin mi?", "Evet", "Hayır"))
+            kutu.Text = "✖";
+            kutu.BackgroundColor = Color.FromArgb("#2B2B45");
+            DurumYazisi.Text = $"Bayrak burada değil! Kalan hak: {4 - deneme}";
             return;
+        }
 
-        sonuclar.Clear();
-        oyun = null;
+        kutu.Text = "🚩";
+        kutu.BackgroundColor = Color.FromArgb("#FDCB6E");
+        oyunDevam = false;
+
+        int puan = puanlar[deneme - 1];
+        if (tahmin == bayrak) puan += 50;
+        else if (tahmin != -1) puan -= 50;
+
+        sonuclar.Add($"{oyuncu}: {puan} p");
+        SonucYazisi.Text = string.Join("\n", sonuclar);
+        DurumYazisi.Text = $"🎉 Tebrikler {oyuncu}! {deneme}. hakta buldun, puanın: {puan}";
         AdKutusu.Text = "";
-        TahtayiTemizle();
-        Durum("Sıfırlandı. Yeni oyuncu adını yazıp BAŞLA'ya basabilir.");
     }
 
-    async void Sonuclar_Clicked(object? sender, EventArgs e)
+    void Sifirla_Clicked(object? sender, EventArgs e)
+    {
+        sonuclar.Clear();
+        SonucYazisi.Text = "Henüz kimse oynamadı.";
+        AdKutusu.Text = "";
+        EkraniTemizle();
+    }
+
+    void Sonuclar_Clicked(object? sender, EventArgs e)
     {
         SonucPaneli.IsVisible = !SonucPaneli.IsVisible;
-        SonuclarButonu.Text = SonucPaneli.IsVisible ? "Sonuçları Gizle" : "📋 Sonuçlar";
-        if (SonucPaneli.IsVisible)
-            await Kaydirici.ScrollToAsync(SonucPaneli, ScrollToPosition.End, true);
     }
 
-    // ---------- Yardımcılar ----------
-
-    void OyunuBitir()
+    void EkraniTemizle()
     {
-        string tahminNotu = oyun!.Tahmin is null ? "tahmin yok"
-            : oyun.TahminBonusu > 0 ? $"tahmin doğru (+{Oyun.TahminPuani})"
-            : $"tahmin yanlış (−{Oyun.TahminPuani})";
-        string detay = $"{oyun.Deneme}. hakta buldu (+{oyun.HakPuani}), {tahminNotu}";
+        oyunDevam = false;
+        tahmin = -1;
+        deneme = 0;
 
-        sonuclar.Add(new SonucKaydi(sonuclar.Count + 1, oyuncu, oyun.Puan, detay));
-        Durum($"🎉 Tebrikler {oyuncu}! {detay} → {oyun.Puan} puan.\nSıradaki oyuncu adını yazıp BAŞLA'ya basabilir.");
-        AdKutusu.Text = "";
-    }
-
-    void TahtayiTemizle()
-    {
         foreach (var kutu in kutular)
-            KutuyuBoya(kutu, "?", KutuRengi);
+        {
+            kutu.Text = "?";
+            kutu.BackgroundColor = Color.FromArgb("#6C5CE7");
+        }
         TahminleriBoya();
-        BilgiyiGuncelle();
+        OyuncuYazisi.Text = "Oyuncu: -";
+        HakYazisi.Text = "Hak: 0/4";
+        DurumYazisi.Text = "Başlamak için adını yazıp BAŞLA'ya bas.";
     }
 
     void TahminleriBoya()
     {
-        for (int i = 0; i < tahminButonlari.Length; i++)
-        {
-            bool secili = oyun?.Tahmin == i;
-            tahminButonlari[i].BackgroundColor = secili ? BayrakRengi : TahminRengi;
-            tahminButonlari[i].TextColor = secili ? KoyuYazi : Colors.White;
-            tahminButonlari[i].Opacity = oyun?.TahminSecilebilir == true ? 1 : 0.5;
-        }
+        for (int i = 0; i < 4; i++)
+            tahminler[i].BackgroundColor = Color.FromArgb(i == tahmin ? "#E17055" : "#3D3570");
     }
-
-    void BilgiyiGuncelle()
-    {
-        OyuncuYazisi.Text = oyun is null ? "Oyuncu: —" : $"Oyuncu: {oyuncu}";
-        HakYazisi.Text = $"Hak: {oyun?.Deneme ?? 0}/{Oyun.KutuSayisi}";
-    }
-
-    static void KutuyuBoya(Button kutu, string yazi, Color renk)
-    {
-        kutu.Text = yazi;
-        kutu.BackgroundColor = renk;
-        kutu.TextColor = renk == BayrakRengi ? KoyuYazi : Colors.White;
-    }
-
-    void Durum(string mesaj) => DurumYazisi.Text = mesaj;
 }
